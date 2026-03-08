@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PDP Junior - Github (Dars 6)</title>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Font Awesome -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800;900&family=Fira+Code:wght@400;500;600&display=swap" rel="stylesheet">
+
+    <style>
+        body { font-family: 'Montserrat', sans-serif; background-color: #f8fafc; overflow: hidden; }
+        .font-mono { font-family: 'Fira Code', monospace; }
+        .text-pdp-cyan { color: #00D1D1; }
+        .bg-pdp-cyan { background-color: #00D1D1; }
+        .text-pdp-dark { color: #0F172A; }
+        .bg-pdp-dark { background-color: #0F172A; }
+
+        .slider-window { width: 100%; height: calc(100vh - 80px); position: relative; overflow: hidden; }
+        .slides-wrapper { display: flex; width: 100%; height: 100%; transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1); }
+        .slide { min-width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; padding: 4rem 1.5rem; box-sizing: border-box; text-align: center; overflow-y: auto; overflow-x: hidden;}
+
+        /* Logo */
+        .pdp-logo-fixed { position: fixed; top: 15px; left: 24px; z-index: 100; display: flex; align-items: center; gap: 12px; pointer-events: none; }
+        .pdp-logo-circle { width: 45px; height: 45px; background: #00D1D1; border-radius: 50%; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 10px rgba(0, 209, 209, 0.3);}
+        .pdp-logo-icon { width: 28px; height: 14px; background: #0F172A; border-radius: 10px; display: flex; align-items: center; justify-content: center; gap: 2px; }
+        .pdp-logo-text { display: flex; flex-direction: column; line-height: 0.9; }
+
+        /* Step Card Styling */
+        .step-card { background: white; border-radius: 1.5rem; border-left: 6px solid #00D1D1; padding: 1.5rem; box-shadow: 0 10px 25px rgba(0,0,0,0.05); text-align: left; width: 100%; max-width: 600px; margin-bottom: 1rem; transition: transform 0.3s;}
+        .step-card:hover { transform: translateX(10px); }
+
+        /* UI Mockups */
+        .ui-mockup { background: #1e1e1e; border-radius: 12px; border: 1px solid #333; overflow: hidden; box-shadow: 0 20px 50px rgba(0,0,0,0.2); width: 100%; max-width: 850px; flex-shrink: 0; }
+        .ui-header { background: #2d2d2d; padding: 10px 15px; display: flex; align-items: center; justify-content: space-between; font-size: 12px; color: #aaa; }
+        .ui-body { padding: 0; background: #252526; position: relative;}
+
+        /* Interactive Pointer */
+        .pointer-hint { position: absolute; width: 30px; height: 30px; background: rgba(0, 209, 209, 0.4); border: 2px solid #00D1D1; border-radius: 50%; animation: pulse-hint 1.5s infinite; z-index: 20;}
+        @keyframes pulse-hint { 0% { transform: scale(0.8); opacity: 1; } 100% { transform: scale(1.5); opacity: 0; } }
+
+        /* Custom Scrollbars */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-thumb { background: #00D1D1; border-radius: 10px; }
+        ::-webkit-scrollbar-track { background: rgba(0,0,0,0.05); }
+    </style>
+</head>
+<body class="flex flex-col h-screen">
+
+    <!-- Logo -->
+    <div class="pdp-logo-fixed">
+        <div class="pdp-logo-circle"><div class="pdp-logo-icon"><span class="text-[8px] text-[#00D1D1] font-bold mt-[-2px] ml-[-1px]">&gt;_</span></div></div>
+        <div class="pdp-logo-text"><span class="text-pdp-dark font-black text-xl tracking-tighter">PDP</span><span class="text-pdp-cyan font-bold text-sm tracking-tight leading-none">Junior</span></div>
+    </div>
+
+    <!-- Header Controls -->
+    <header class="h-[80px] w-full flex items-center justify-end px-4 md:px-12 bg-white z-50 shrink-0 border-b border-gray-100 shadow-sm">
+        <div class="flex gap-3 md:gap-4 items-center">
+            <button id="btn-prev" class="w-10 h-10 rounded-full border border-gray-200 text-gray-400 hover:border-pdp-cyan hover:text-pdp-cyan flex items-center justify-center transition-all focus:outline-none">
+                <i class="fas fa-chevron-left"></i>
+            </button>
+            <span id="slide-counter" class="text-sm font-bold text-gray-400 min-w-[70px] text-center font-mono">1 / X</span>
+            <button id="btn-next" class="w-10 h-10 rounded-full bg-pdp-cyan text-white shadow-md shadow-cyan-500/30 flex items-center justify-center transition-all active:scale-90 hover:bg-[#00b8b8] focus:outline-none">
+                <i class="fas fa-chevron-right"></i>
+            </button>
+        </div>
+    </header>
+
+    <main class="slider-window" id="touchArea">
+        <div class="slides-wrapper" id="slidesWrapper">
+
+            <!-- Slide 1: Title -->
+            <div class="slide bg-white justify-center">
+                <div class="relative w-full max-w-4xl mx-auto">
+                    <div class="absolute -top-16 -left-16 w-32 h-32 bg-cyan-300 rounded-full blur-3xl opacity-30"></div>
+                    <div class="relative z-10 p-8 md:p-16 rounded-[2rem] border-t-8 border-pdp-cyan bg-white shadow-[0_20px_60px_-15px_rgba(0,0,0,0.05)]">
+                        <span class="px-6 py-2 bg-pdp-dark text-white rounded-full text-sm font-bold uppercase tracking-widest mb-6 inline-block">Dars 6</span>
+                        <h1 class="text-6xl md:text-8xl font-black text-pdp-dark leading-tight mb-4 tracking-tight">Github</h1>
+                        <div class="w-24 h-1.5 bg-pdp-cyan mt-8 mb-6 mx-auto rounded-full"></div>
+                        <p class="text-xl text-gray-500 font-medium">Loyiha kodlarini saqlash va hamkorlik qilish platformasi.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Slide 2: Github Intro -->
+            <div class="slide bg-slate-900 text-white justify-center">
+                <div class="max-w-4xl mx-auto flex flex-col md:flex-row items-center gap-12">
+                    <div class="flex-1 text-left">
+                        <h2 class="text-4xl font-black mb-6">GitHub nima?</h2>
+                        <p class="text-gray-400 text-lg leading-relaxed mb-6">
+                            GitHub — bu butun dunyo dasturchilari o'z loyihalarini (kodlarini) joylaydigan, saqlaydigan va boshqalar bilan birgalikda ishlaydigan eng yirik hamkorlik platformasidir.
+                        </p>
+                        <div class="flex items-center gap-4 bg-white/5 p-4 rounded-xl border border-white/10">
+                            <i class="fab fa-github text-4xl text-pdp-cyan"></i>
+                            <span class="font-mono text-sm">github.com</span>
+                        </div>
+                    </div>
+                    <div class="flex-1">
+                        <img src="https://images.unsplash.com/photo-1618401471353-b98afee0b2eb?w=600&h=400&fit=crop" class="rounded-2xl shadow-2xl border-4 border-pdp-cyan/20" alt="Github Concept">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Slide 3: Transition Question -->
+            <div class="slide bg-pdp-cyan justify-center">
+                <div class="max-w-3xl mx-auto bg-white p-12 rounded-[3rem] shadow-2xl transform -rotate-2">
+                    <h2 class="text-4xl md:text-5xl font-black text-pdp-dark leading-tight">
+                        Xo'sh, GitHub-ga loyihamizni <span class="text-pdp-cyan underline">qanday qilib</span> joylaymiz?
+                    </h2>
+                </div>
+            </div>
+
+            <!-- Slide 4: Git Technology -->
+            <div class="slide bg-white justify-center">
+                <div class="w-32 h-32 bg-orange-100 rounded-full flex items-center justify-center mb-8">
+                    <i class="fab fa-git-alt text-6xl text-orange-500"></i>
+                </div>
+                <h2 class="text-4xl font-black text-pdp-dark mb-6">Git texnologiyasi</h2>
+                <p class="text-xl text-gray-600 max-w-2xl mb-8">
+                    GitHub-ga loyihani yuklash uchun bizga <b class="text-pdp-dark">Git</b> (Version Control System) kerak bo'ladi.
+                </p>
+                <div class="flex gap-4 items-center justify-center bg-slate-50 p-6 rounded-2xl border-2 border-dashed border-gray-200">
+                    <div class="flex flex-col items-center">
+                        <div class="w-16 h-16 bg-white shadow rounded-lg flex items-center justify-center"><i class="fas fa-laptop text-pdp-dark"></i></div>
+                        <span class="text-xs mt-2 font-bold">Mening PC</span>
+                    </div>
+                    <i class="fas fa-arrow-right text-gray-300 mx-4"></i>
+                    <div class="flex flex-col items-center">
+                        <div class="w-16 h-16 bg-orange-500 shadow rounded-lg flex items-center justify-center"><i class="fab fa-git-alt text-white"></i></div>
+                        <span class="text-xs mt-2 font-bold">Git</span>
+                    </div>
+                    <i class="fas fa-arrow-right text-gray-300 mx-4"></i>
+                    <div class="flex flex-col items-center">
+                        <div class="w-16 h-16 bg-black shadow rounded-lg flex items-center justify-center"><i class="fab fa-github text-white"></i></div>
+                        <span class="text-xs mt-2 font-bold">GitHub</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Slide 5: Download & Installation -->
+            <div class="slide bg-slate-50">
+                <div class="flex flex-col items-center gap-16 w-full max-w-4xl py-10">
+                    <div class="w-full">
+                        <h2 class="text-3xl font-black text-pdp-dark mb-8">Git-ni yuklab olamiz</h2>
+                        <div class="bg-white border-4 border-gray-200 rounded-xl overflow-hidden max-w-xl mx-auto shadow-lg">
+                            <div class="bg-gray-200 p-2 px-4 flex gap-2"><div class="w-2 h-2 rounded-full bg-red-400"></div><div class="w-2 h-2 rounded-full bg-yellow-400"></div><div class="w-2 h-2 rounded-full bg-green-400"></div></div>
+                            <div class="p-6 text-left">
+                                <p class="text-xs font-mono text-blue-600 mb-2">https://git-scm.com/downloads</p>
+                                <h4 class="font-bold text-lg mb-4">Git for Windows</h4>
+                                <div class="p-4 bg-orange-50 border-l-4 border-orange-400 mb-4">
+                                    <p class="text-sm"><b>64-bit Git for Windows Setup</b> versiyasini yuklab oling.</p>
+                                </div>
+                                <button class="w-full py-3 bg-orange-500 text-white rounded font-bold">Download</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Slide 6 (RESORED AS REQUESTED): PyCharm Settings Steps -->
+            <div class="slide bg-slate-900 text-white">
+                <div class="flex flex-col items-center gap-24 w-full max-w-5xl py-20">
+
+                    <!-- Step 1 -->
+                    <div class="w-full flex flex-col items-center">
+                        <h2 class="text-3xl font-bold text-pdp-cyan mb-8">1-Qadam: Menyu bo'limi</h2>
+                        <div class="ui-mockup">
+                            <div class="ui-header"><span>PyCharm - viktorina_bot</span></div>
+                            <div class="ui-body h-[350px] bg-[#1e1f22] flex flex-col">
+                                <div class="h-10 bg-[#2b2d30] flex items-center px-4 gap-4 text-xs">
+                                    <div class="p-2 hover:bg-gray-700 rounded cursor-pointer relative">
+                                        <i class="fas fa-bars text-gray-300"></i>
+                                        <div class="pointer-hint top-0 left-0"></div>
+                                    </div>
+                                    <span class="text-gray-400">File</span><span class="text-gray-400">Edit</span><span class="text-gray-400">View</span>
+                                    <div class="ml-auto flex gap-4"><i class="fas fa-search"></i><i class="fas fa-cog"></i></div>
+                                </div>
+                                <div class="flex-1 p-8 flex items-center justify-center">
+                                    <div class="text-center">
+                                        <h3 class="text-2xl font-bold bg-white/5 px-6 py-3 rounded-xl border border-white/10">Shu bo'limga kiramiz</h3>
+                                        <p class="text-gray-500 mt-4 text-sm">Yuqori chap burchakdagi "Burger" menyusini bosing.</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Step 2 -->
+                    <div class="w-full flex flex-col items-center">
+                        <h2 class="text-3xl font-bold text-pdp-cyan mb-8">2-Qadam: Settings (Sozlamalar)</h2>
+                        <div class="ui-mockup">
+                            <div class="ui-header"><span>PyCharm - File Menu</span></div>
+                            <div class="ui-body h-[350px] bg-[#1e1f22] flex">
+                                <div class="w-48 bg-[#2b2d30] m-2 rounded-lg shadow-2xl py-2 text-xs text-left">
+                                    <div class="px-4 py-2 hover:bg-pdp-cyan/20">New Project...</div>
+                                    <div class="px-4 py-2 hover:bg-pdp-cyan/20">Open...</div>
+                                    <div class="px-4 py-2 hover:bg-pdp-cyan/20 border-t border-gray-600 mt-2">Save All</div>
+                                    <div class="px-4 py-2 bg-pdp-cyan/30 text-white font-bold flex justify-between items-center relative">
+                                        <span>Settings...</span>
+                                        <span class="text-[9px] opacity-50">Ctrl+Alt+S</span>
+                                        <div class="pointer-hint -right-4"></div>
+                                    </div>
+                                    <div class="px-4 py-2 hover:bg-pdp-cyan/20">Exit</div>
+                                </div>
+                                <div class="flex-1 p-8 flex items-center justify-center italic text-gray-600">
+                                     Settings bo'limiga o'tamiz
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Step 3 -->
+                    <div class="w-full flex flex-col items-center">
+                        <h2 class="text-3xl font-bold text-pdp-cyan mb-8">3-Qadam: Version Control</h2>
+                        <div class="ui-mockup">
+                            <div class="ui-header"><span>Settings Window</span></div>
+                            <div class="ui-body h-[400px] bg-[#1e1f22] flex">
+                                <div class="w-1/3 bg-[#2b2d30] p-4 space-y-2 text-xs text-left">
+                                    <div class="text-gray-500">Appearance & Behavior</div>
+                                    <div class="text-gray-500">Editor</div>
+                                    <div class="text-gray-500">Plugins</div>
+                                    <div class="p-2 bg-pdp-cyan/20 border border-pdp-cyan/40 rounded flex items-center justify-between relative">
+                                        <span class="text-white font-bold"><i class="fas fa-code-branch mr-2"></i> Version Control</span>
+                                        <div class="pointer-hint -right-4"></div>
+                                    </div>
+                                </div>
+                                <div class="w-2/3 p-6 text-left">
+                                    <h4 class="text-lg font-bold mb-4">Version Control</h4>
+                                    <p class="text-xs text-gray-400">Configure the settings related to version control used in your project</p>
+                                    <div class="mt-6 space-y-1 text-xs text-pdp-cyan opacity-80">
+                                        <div>Changelists</div><div>Commit</div><div>GitHub</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Step 4 -->
+                    <div class="w-full flex flex-col items-center">
+                        <h2 class="text-3xl font-bold text-pdp-cyan mb-8">4-Qadam: GitHub bo'limini tanlaymiz</h2>
+                        <div class="ui-mockup">
+                            <div class="ui-header"><span>Version Control Settings</span></div>
+                            <div class="ui-body h-[400px] bg-[#1e1f22] flex">
+                                <div class="w-1/3 bg-[#2b2d30] p-4 text-xs text-left border-r border-gray-700">
+                                    <div class="text-gray-400 py-1">Commit</div>
+                                    <div class="text-gray-400 py-1">Directory Mappings</div>
+                                    <div class="bg-pdp-cyan/30 text-white font-bold p-2 rounded mt-2 flex items-center justify-between relative">
+                                        <span>GitHub</span>
+                                        <div class="pointer-hint -right-2"></div>
+                                    </div>
+                                    <div class="text-gray-400 py-1 mt-1 pl-2">GitLab</div>
+                                </div>
+                                <div class="w-2/3 p-20 flex flex-col items-center justify-center text-center">
+                                    <div class="w-full max-w-xs border-2 border-dashed border-gray-600 p-10 rounded-2xl">
+                                        <h3 class="text-xl font-black mb-4">GitHub bo'limini tanlaymiz</h3>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Step 5 -->
+                    <div class="w-full flex flex-col items-center">
+                        <h2 class="text-3xl font-bold text-pdp-cyan mb-8">5-Qadam: Akkauntni bog'lash</h2>
+                        <div class="ui-mockup">
+                            <div class="ui-header"><span>Settings > GitHub</span></div>
+                            <div class="ui-body h-[450px] bg-[#1e1f22] p-8">
+                                <div class="flex justify-between items-start mb-10">
+                                    <div class="flex gap-4 items-center">
+                                        <div class="w-10 h-10 rounded bg-[#2b2d30] flex items-center justify-center text-xl relative">
+                                            <i class="fas fa-plus text-pdp-cyan"></i>
+                                            <div class="pointer-hint -bottom-4"></div>
+                                        </div>
+                                        <span class="text-xs text-gray-400">+ belgisini bosib o'zimizni githubimizni bog'laymiz</span>
+                                    </div>
+                                </div>
+                                <div class="w-64 bg-[#3c3f41] rounded shadow-2xl absolute top-20 left-10 p-2 text-[10px] text-left z-30">
+                                    <div class="p-2 bg-blue-600/30 text-white rounded flex justify-between relative">
+                                        <span>Log In via GitHub...</span>
+                                        <div class="pointer-hint -right-4"></div>
+                                    </div>
+                                    <div class="p-2 hover:bg-gray-600 rounded">Log In with Token...</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- Slide 7: Browser Authorization Flow (Visuals from your images) -->
+            <div class="slide bg-slate-50 overflow-y-auto">
+                <div class="max-w-5xl w-full py-10">
+                    <h2 class="text-4xl font-black text-pdp-dark mb-10">Brauzer orqali tasdiqlash</h2>
+
+                    <div class="flex flex-col gap-10 items-center">
+                        <!-- Browser Check -->
+                        <div class="w-full flex flex-col md:flex-row items-center gap-8 bg-white p-8 rounded-3xl shadow-lg border-l-8 border-pdp-cyan">
+                            <div class="flex-1 text-left">
+                                <h3 class="text-xl font-bold mb-2">1. Brauzerni tekshiramiz</h3>
+                                <p class="text-gray-500 text-sm">Chrome browserida ekanligimizni tasdiqlaymiz, agar boshqa brauzerda bo'lsangiz linkni copy qiling va chrome orqali oching.</p>
+                            </div>
+                            <div class="flex-1 flex justify-center"><i class="fab fa-chrome text-8xl text-gray-200"></i></div>
+                        </div>
+
+                        <!-- Authorize Button -->
+                        <div class="w-full flex flex-col md:flex-row-reverse items-center gap-8 bg-white p-8 rounded-3xl shadow-lg border-l-8 border-pdp-cyan">
+                            <div class="flex-1 text-left">
+                                <h3 class="text-xl font-bold mb-2">2. Authorize in GitHub</h3>
+                                <p class="text-gray-500 text-sm">Va nihoyat ushbu ko'k rangli <b>"Authorize in GitHub"</b> tugmani bosamiz.</p>
+                            </div>
+                            <div class="flex-1 flex justify-center">
+                                <div class="p-4 border-2 border-dashed border-gray-200 rounded-xl relative">
+                                    <button class="bg-[#00a6ff] text-white px-8 py-3 rounded-lg font-bold">Authorize in GitHub</button>
+                                    <div class="pointer-hint top-2 left-1/2"></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Final Result -->
+                        <div class="w-full flex flex-col md:flex-row items-center gap-8 bg-white p-8 rounded-3xl shadow-lg border-l-8 border-pdp-cyan mb-10">
+                            <div class="flex-1 text-left">
+                                <h3 class="text-xl font-bold mb-2">3. Apply & OK</h3>
+                                <p class="text-gray-500 text-sm">PyCharmda github bog'langan bo'lsa <b>Apply</b> tugmasini, keyin esa <b>OK</b> tugmasini bosing.</p>
+                            </div>
+                            <div class="flex-1 bg-slate-800 p-4 rounded-xl">
+                                <div class="flex justify-end gap-2">
+                                    <div class="px-4 py-1 bg-pdp-cyan text-white text-xs rounded font-bold">Apply</div>
+                                    <div class="px-4 py-1 bg-blue-500 text-white text-xs rounded font-bold">OK</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Slide 8: Sharing Project (Original Layout with Private Warning) -->
+            <div class="slide bg-white justify-center">
+                <h2 class="text-3xl font-black text-pdp-dark mb-8 uppercase tracking-widest">Loyihani GitHub-ga yuklash</h2>
+                <div class="flex flex-col md:flex-row gap-8 items-center max-w-6xl w-full">
+                    <!-- Steps -->
+                    <div class="flex-1 space-y-4">
+                        <div class="step-card">
+                            <h4 class="font-bold text-sm text-pdp-dark">1. Version Control menyusi</h4>
+                            <p class="text-[10px] text-gray-500">PyCharm yuqori menyusidan "Version Control" ni tanlang.</p>
+                        </div>
+                        <div class="step-card">
+                            <h4 class="font-bold text-sm text-pdp-dark">2. Share Project on GitHub</h4>
+                            <p class="text-[10px] text-gray-500">O'ngdagi rasmda ko'rsatilganidek, "Share Project on GitHub" bo'limiga kiring.</p>
+                        </div>
+                        <!-- IMPORTANT WARNING -->
+                        <div class="bg-red-50 border-l-8 border-red-500 p-4 rounded-xl text-left">
+                            <h4 class="font-black text-red-600 text-xs mb-1 uppercase"><i class="fas fa-exclamation-triangle mr-2"></i> Muhim Ogohlantirish!</h4>
+                            <p class="text-[11px] text-red-800 leading-relaxed font-bold">
+                                <b>"Private"</b> belgisini <u>OLIB TASHLANG</u>! Aks holda ustozingiz kodingizni ko'ra olmaydi.
+                            </p>
+                        </div>
+                        <div class="step-card border-pdp-cyan">
+                            <h4 class="font-bold text-sm text-pdp-cyan">3. Share tugmasini bosing</h4>
+                            <p class="text-[10px] text-gray-500">Popup oynada loyiha nomini yozib "Share" tugmasini bosing.</p>
+                        </div>
+                    </div>
+
+                    <!-- Full Visual Mockup -->
+                    <div class="flex-1 ui-mockup border-4 border-pdp-cyan/20">
+                        <div class="bg-white p-6 text-left">
+                             <div class="flex justify-between items-center mb-6">
+                                <h3 class="font-black text-pdp-dark text-xl">Share Project On GitHub</h3>
+                                <i class="fab fa-github text-3xl text-gray-200"></i>
+                             </div>
+                             <div class="space-y-4">
+                                <div>
+                                    <label class="text-[10px] font-bold text-gray-400 block mb-1 uppercase">Repository name</label>
+                                    <input type="text" value="viktorina_bot" class="w-full p-2 bg-gray-50 border rounded text-xs font-mono" readonly>
+                                </div>
+                                <div class="flex items-center gap-2 p-2 bg-red-50 border border-red-200 rounded">
+                                    <input type="checkbox"> <span class="text-[10px] font-black text-red-600">Private (Belgilanmasin!)</span>
+                                </div>
+                                <div class="flex justify-end gap-3 mt-6">
+                                    <button class="px-6 py-2 bg-pdp-cyan text-white font-bold rounded-lg shadow-lg relative">
+                                        Share
+                                        <div class="pointer-hint -top-2 -right-2"></div>
+                                    </button>
+                                </div>
+                             </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Slide 9: Independent Work -->
+            <div class="slide bg-indigo-600 text-white justify-center">
+                <div class="max-w-3xl mx-auto p-12 border-4 border-white rounded-[3rem] shadow-2xl bg-indigo-700/30">
+                    <i class="fas fa-laptop-code text-7xl mb-6 text-cyan-300"></i>
+                    <h2 class="text-5xl font-black mb-6 tracking-tight">Mustaqil ish</h2>
+                    <p class="text-2xl font-medium opacity-90 leading-relaxed">
+                        Endi siz ham o'z loyihangizni GitHub-ga yuklang!
+                    </p>
+                </div>
+            </div>
+
+            <!-- Slide 10: Homework -->
+            <div class="slide bg-white justify-center">
+                <div class="w-full max-w-3xl mx-auto bg-white p-10 md:p-14 rounded-3xl shadow-[0_15px_50px_rgba(0,0,0,0.1)] border-t-8 border-orange-500">
+                    <h2 class="text-4xl md:text-5xl font-black text-pdp-dark mb-10 text-center flex items-center justify-center gap-4">
+                        <i class="fas fa-home text-orange-500"></i> Homework
+                    </h2>
+                    <ol class="text-left text-xl text-gray-700 space-y-6 font-medium list-decimal ml-8 marker:text-orange-500 marker:font-bold">
+                        <li class="pl-3">Darsda yozilgan kodlarni qaytadan tahlil qiling;</li>
+                        <li class="pl-3">3 ta botingizni tanlang va GitHub-ga yuklang.</li>
+                    </ol>
+                </div>
+            </div>
+
+            <!-- Slide 11: Final -->
+            <div class="slide bg-pdp-dark text-white justify-center">
+                <h1 class="text-5xl md:text-6xl font-black mb-4 uppercase tracking-wider">Tugadi!</h1>
+                <div class="w-24 h-1.5 bg-pdp-cyan my-8 mx-auto rounded-full"></div>
+                <button id="btn-restart" class="mt-12 bg-pdp-cyan text-pdp-dark px-10 py-4 rounded-full font-bold uppercase tracking-widest">
+                    <i class="fas fa-redo"></i> Boshiga qaytish
+                </button>
+            </div>
+
+        </div>
+    </main>
+
+    <script>
+        (() => {
+            let currentSlide = 0;
+            const wrapper = document.getElementById('slidesWrapper');
+            const counter = document.getElementById('slide-counter');
+            const total = document.querySelectorAll('.slide').length;
+
+            function update() {
+                wrapper.style.transform = `translateX(-${currentSlide * 100}%)`;
+                counter.innerText = `${currentSlide + 1} / ${total}`;
+            }
+
+            function nextSlide() { if(currentSlide < total - 1) { currentSlide++; update(); } }
+            function prevSlide() { if(currentSlide > 0) { currentSlide--; update(); } }
+
+            document.getElementById('btn-next').addEventListener('click', nextSlide);
+            document.getElementById('btn-prev').addEventListener('click', prevSlide);
+            document.getElementById('btn-restart').addEventListener('click', () => { currentSlide = 0; update(); });
+
+            document.addEventListener('keydown', (e) => {
+                if(e.key === 'ArrowRight' || e.key === ' ') nextSlide();
+                if(e.key === 'ArrowLeft') prevSlide();
+            });
+
+            update();
+        })();
+    </script>
+</body>
+</html>
